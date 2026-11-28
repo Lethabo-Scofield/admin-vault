@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import {
-  BadgeCheck,
   Ban,
   Briefcase,
   Building2,
@@ -66,6 +65,15 @@ function bulletItems(raw: string | undefined): string[] {
     .filter(Boolean)
     .slice(0, 32);
 }
+
+const skillColors = [
+  "bg-sky-50 text-sky-700 ring-sky-100",
+  "bg-violet-50 text-violet-700 ring-violet-100",
+  "bg-amber-50 text-amber-700 ring-amber-100",
+  "bg-rose-50 text-rose-700 ring-rose-100",
+  "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  "bg-indigo-50 text-indigo-700 ring-indigo-100",
+];
 
 function Card({
   title,
@@ -193,19 +201,30 @@ export default async function VerifyPage({
               <img src={avatarUrl} alt={`${cred.fullName} profile`} className="h-full w-full object-cover" />
             </div>
           ) : null}
-          <div className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/60">
-            <BadgeCheck size={26} />
-          </div>
-          <p className="mt-4 inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-semibold text-emerald-700">
-            Verified credential
-          </p>
-          <h1 className="mt-3 text-[28px] font-bold tracking-tight text-gray-950 sm:text-[32px]">
+          <h1 className="mt-3 inline-flex items-center gap-2 text-[28px] font-bold tracking-tight text-gray-950 sm:text-[32px]">
             {cred.fullName}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/verified-badge.png" alt="Verified credential" className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />
           </h1>
           <p className="mt-1 text-[15px] text-gray-500">{cred.programmeTitle}</p>
           <p className="mt-1 font-mono text-[12.5px] text-gray-400">
             {cred.credentialNumber}
           </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[13px] text-gray-600">
+            <span className="inline-flex items-center gap-1.5">
+              <Briefcase size={15} className="text-gray-400" />
+              <span className="font-medium text-gray-800">{cred.position || "Intern"}</span>
+              {cred.department ? <span className="text-gray-400">· {cred.department}</span> : null}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays size={15} className="text-gray-400" />
+              <span>{fmtLong(cred.startDate)} – {fmtLong(cred.completionDate)}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Building2 size={15} className="text-gray-400" />
+              <span>Issued {fmtLong(cred.issueDate)}</span>
+            </span>
+          </div>
         </div>
 
         {/* Certificate preview */}
@@ -241,46 +260,15 @@ export default async function VerifyPage({
         </div>
       </div>
 
-      {/* Key facts */}
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card title="Internship Dates" icon={<CalendarDays size={16} />}>
-          <p className="text-[15px] font-medium text-gray-900">
-            {fmtLong(cred.startDate)}
-          </p>
-          <p className="text-[13px] text-gray-500">to</p>
-          <p className="text-[15px] font-medium text-gray-900">
-            {fmtLong(cred.completionDate)}
-          </p>
-        </Card>
-        <Card title="Position" icon={<Briefcase size={16} />}>
-          <p className="text-[15px] font-medium text-gray-900">
-            {cred.position || "—"}
-          </p>
-          {cred.department && (
-            <p className="mt-0.5 text-[13.5px] text-gray-600">
-              {cred.department}
-            </p>
-          )}
-        </Card>
-        <Card title="Issued" icon={<Building2 size={16} />}>
-          <p className="text-[15px] font-medium text-gray-900">
-            {fmtLong(cred.issueDate)}
-          </p>
-          <p className="mt-0.5 text-[13.5px] text-gray-600">
-            Olyxee (Pty) Ltd
-          </p>
-        </Card>
-      </div>
-
       {/* Skills */}
       {skills.length > 0 && (
         <div className="mt-4">
           <Card title="Skills Demonstrated" icon={<Sparkles size={16} />}>
             <div className="flex flex-wrap gap-2">
-              {skills.map((s) => (
+              {skills.map((s, index) => (
                 <span
                   key={s}
-                  className="rounded-full bg-gray-100 px-3 py-1 text-[13px] font-medium text-gray-700"
+                  className={`rounded-full px-3 py-1 text-[13px] font-medium ring-1 ring-inset ${skillColors[index % skillColors.length]}`}
                 >
                   {s}
                 </span>
