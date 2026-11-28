@@ -11,6 +11,23 @@ function getOpsSql(): OpsSql | null {
   return globalOps.sql;
 }
 
+export async function getOpsPublicAvatar(email: string): Promise<string> {
+  const sql = getOpsSql();
+  if (!sql || !email) return "";
+  try {
+    const rows = await sql<{ avatarUrl: string }[]>`
+      select coalesce(profile_data->>'avatarUrl', '') as "avatarUrl"
+      from ops_users
+      where lower(email::text) = lower(${email}) and active = true
+      limit 1
+    `;
+    return rows[0]?.avatarUrl ?? "";
+  } catch {
+    // Profile imagery is an enhancement; verification must still work if Ops is unavailable.
+    return "";
+  }
+}
+
 export type OpsPerson = {
   stableRef: string;
   name: string;

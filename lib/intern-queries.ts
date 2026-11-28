@@ -207,6 +207,7 @@ export async function getPublicCredentialByToken(token: string): Promise<{
   status: string;
   credentialNumber: string;
   fullName?: string;
+  email?: string;
   programmeTitle?: string;
   position?: string;
   startDate?: string | null;
@@ -235,6 +236,7 @@ export async function getPublicCredentialByToken(token: string): Promise<{
       status: string;
       credentialNumber: string;
       fullName: string;
+      email: string;
       programmeTitle: string;
       position: string;
       startDate: string | null;
@@ -261,6 +263,7 @@ export async function getPublicCredentialByToken(token: string): Promise<{
       c.status,
       c.credential_number     as "credentialNumber",
       i.full_name             as "fullName",
+      i.email                 as email,
       c.programme_title       as "programmeTitle",
       c.position,
       c.start_date::text      as "startDate",

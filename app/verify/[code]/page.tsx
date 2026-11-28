@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getPublicCredentialByToken } from "@/lib/intern-queries";
+import { getOpsPublicAvatar } from "@/lib/ops-queries";
 import CopyLinkButton from "@/components/CopyLinkButton";
 import { PUBLIC_VERIFY_BASE } from "@/lib/verification";
 
@@ -55,6 +56,15 @@ function skillChips(raw: string | undefined): string[] {
     .map((s) => s.trim().replace(/^[-–—*]\s*/, ""))
     .filter(Boolean)
     .slice(0, 24);
+}
+
+/** Turn free-text project/responsibility notes into readable bullet items. */
+function bulletItems(raw: string | undefined): string[] {
+  return String(raw ?? "")
+    .split(/[\n,;•·]+/)
+    .map((s) => s.trim().replace(/^[-–—*]\s*/, ""))
+    .filter(Boolean)
+    .slice(0, 32);
 }
 
 function Card({
@@ -165,11 +175,10 @@ export default async function VerifyPage({
 
   const verifyUrl = `${PUBLIC_VERIFY_BASE}/${cred.credentialNumber}-${token}`;
   const docBase = `/api/public/credentials/${encodeURIComponent(token)}`;
+  const avatarUrl = await getOpsPublicAvatar(cred.email ?? "");
   const skills = skillChips(cred.skillsDemonstrated);
-  const projects = [cred.projectsCompleted, cred.responsibilities]
-    .map((s) => String(s ?? "").trim())
-    .filter(Boolean)
-    .join("\n");
+  const projectItems = bulletItems(cred.projectsCompleted);
+  const responsibilityItems = bulletItems(cred.responsibilities);
   const btn =
     "tap inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2 text-[13px] font-medium text-gray-800 hover:bg-gray-200";
 
@@ -178,6 +187,12 @@ export default async function VerifyPage({
       {/* Hero: verified badge + who */}
       <div className="rounded-[30px] border border-gray-200/70 bg-white p-6 shadow-[0_16px_50px_rgba(0,0,0,0.07)] sm:p-9">
         <div className="flex flex-col items-center text-center">
+          {avatarUrl ? (
+            <div className="mb-2 h-20 w-20 overflow-hidden rounded-full bg-gray-100 ring-4 ring-gray-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={avatarUrl} alt={`${cred.fullName} profile`} className="h-full w-full object-cover" />
+            </div>
+          ) : null}
           <div className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/60">
             <BadgeCheck size={26} />
           </div>
@@ -276,15 +291,30 @@ export default async function VerifyPage({
       )}
 
       {/* Projects & responsibilities */}
-      {projects && (
+      {(projectItems.length > 0 || responsibilityItems.length > 0) && (
         <div className="mt-4">
           <Card
             title="Projects & Responsibilities"
             icon={<FileText size={16} />}
           >
-            <p className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-gray-800">
-              {projects}
-            </p>
+            <div className="space-y-4 text-[14.5px] leading-relaxed text-gray-800">
+              {projectItems.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wide text-gray-400">Projects</p>
+                  <ul className="list-disc space-y-1.5 pl-5">
+                    {projectItems.map((item) => <li key={`project-${item}`}>{item}</li>)}
+                  </ul>
+                </div>
+              )}
+              {responsibilityItems.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wide text-gray-400">Responsibilities</p>
+                  <ul className="list-disc space-y-1.5 pl-5">
+                    {responsibilityItems.map((item) => <li key={`responsibility-${item}`}>{item}</li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
           </Card>
         </div>
       )}
