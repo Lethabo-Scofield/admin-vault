@@ -175,7 +175,7 @@ export default async function VerifyPage({
 
   const verifyUrl = `${PUBLIC_VERIFY_BASE}/${cred.credentialNumber}-${token}`;
   const docBase = `/api/public/credentials/${encodeURIComponent(token)}`;
-  const avatarUrl = await getOpsPublicAvatar(cred.email ?? "");
+  const avatarUrl = await getOpsPublicAvatar(cred.email ?? "", cred.fullName ?? "");
   const skills = skillChips(cred.skillsDemonstrated);
   const projectItems = bulletItems(cred.projectsCompleted);
   const responsibilityItems = bulletItems(cred.responsibilities);

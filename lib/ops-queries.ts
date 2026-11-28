@@ -11,14 +11,18 @@ function getOpsSql(): OpsSql | null {
   return globalOps.sql;
 }
 
-export async function getOpsPublicAvatar(email: string): Promise<string> {
+export async function getOpsPublicAvatar(email: string, fullName = ""): Promise<string> {
   const sql = getOpsSql();
-  if (!sql || !email) return "";
+  if (!sql || (!email && !fullName)) return "";
   try {
     const rows = await sql<{ avatarUrl: string }[]>`
       select coalesce(profile_data->>'avatarUrl', '') as "avatarUrl"
       from ops_users
-      where lower(email::text) = lower(${email}) and active = true
+      where active = true
+        and (
+          (${email} <> '' and lower(email::text) = lower(${email}))
+          or (${fullName} <> '' and lower(display_name) = lower(${fullName}))
+        )
       limit 1
     `;
     return rows[0]?.avatarUrl ?? "";
