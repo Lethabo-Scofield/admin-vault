@@ -67,7 +67,7 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-ios bg-white p-6 shadow-ios">
+    <section className="rounded-[24px] border border-gray-200/70 bg-white p-6 shadow-[0_8px_28px_rgba(0,0,0,0.04)]">
       <div className="mb-3 flex items-center gap-2">
         <span className="text-gray-400">{icon}</span>
         <h2 className="text-[13px] font-semibold uppercase tracking-wide text-gray-500">
@@ -81,8 +81,9 @@ function Card({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10">
+    <main className="min-h-screen bg-[#f5f5f7] px-4 py-6 sm:py-10">
       <div className="mx-auto max-w-3xl">
+        <div className="mb-6 flex items-center justify-between px-1"><div className="flex items-center gap-2.5"><div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gray-900 text-[11px] font-bold text-white">O</div><span className="text-[14px] font-semibold tracking-tight text-gray-900">Olyxee Credentials</span></div><span className="text-[11px] font-medium uppercase tracking-[0.12em] text-gray-400">Public verification</span></div>
         {children}
         <p className="mt-8 text-center text-[12px] text-gray-400">
           Official credential record · Olyxee (Pty) Ltd · Johannesburg, South
@@ -175,18 +176,18 @@ export default async function VerifyPage({
   return (
     <Shell>
       {/* Hero: verified badge + who */}
-      <div className="rounded-ios bg-white p-6 shadow-ios sm:p-8">
+      <div className="rounded-[30px] border border-gray-200/70 bg-white p-6 shadow-[0_16px_50px_rgba(0,0,0,0.07)] sm:p-9">
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+          <div className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/60">
             <BadgeCheck size={26} />
           </div>
-          <p className="mt-2 text-[14px] font-semibold text-emerald-700">
-            Credential verified
+          <p className="mt-4 inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-semibold text-emerald-700">
+            Verified credential
           </p>
-          <h1 className="mt-1 text-[24px] font-bold text-gray-900">
+          <h1 className="mt-3 text-[28px] font-bold tracking-tight text-gray-950 sm:text-[32px]">
             {cred.fullName}
           </h1>
-          <p className="text-[15px] text-gray-600">{cred.programmeTitle}</p>
+          <p className="mt-1 text-[15px] text-gray-500">{cred.programmeTitle}</p>
           <p className="mt-1 font-mono text-[12.5px] text-gray-400">
             {cred.credentialNumber}
           </p>
@@ -203,12 +204,12 @@ export default async function VerifyPage({
             <img
               src={docBase + "/certificate-preview"}
               alt={`Internship certificate for ${cred.fullName}`}
-              className="w-full"
+            className="w-full bg-gray-50"
             />
           </a>
         )}
 
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
           {cred.hasCertificatePdf && (
             <a href={docBase + "/certificate?download=1"} className={btn}>
               <Download size={15} /> Certificate PDF
