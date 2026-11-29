@@ -45,6 +45,7 @@ export type OpsPerson = {
   tasksCompleted: number;
   hasProfile: boolean;
   avatarUrl: string;
+  companyNumber: string | null;
 };
 
 export type OpsDepartment = {
@@ -132,9 +133,11 @@ export async function getOpsPeople(): Promise<OpsPerson[]> {
   const sql = getOpsSql();
   if (!sql) return [];
   const [users, assignments, relationships, taskCounts] = await Promise.all([
-    sql<{ id: string; email: string; name: string; role: string; active: boolean; profileData: Record<string, unknown> }[]>`
-      select id::text, email::text, display_name as name, role, active, profile_data as "profileData"
-      from ops_users where active = true order by display_name
+    sql<{ id: string; email: string; name: string; role: string; active: boolean; profileData: Record<string, unknown>; companyNumber: string | null }[]>`
+      select u.id::text, u.email::text, u.display_name as name, u.role, u.active,
+        u.profile_data as "profileData", pi.company_number as "companyNumber"
+      from ops_users u left join person_identity pi on lower(pi.email) = lower(u.email::text)
+      where u.active = true order by u.display_name
     `,
     sql<{ personRef: string; title: string; functionName: string | null }[]>`
       select distinct on (a.person_ref) a.person_ref as "personRef", coalesce(nullif(a.title, 'Title not set'), '') as title, d.name as "functionName"
@@ -178,6 +181,7 @@ export async function getOpsPeople(): Promise<OpsPerson[]> {
       tasksCompleted: tasks?.completed ?? 0,
       hasProfile: Object.keys(user.profileData ?? {}).length > 0,
       avatarUrl: typeof user.profileData?.avatarUrl === "string" ? user.profileData.avatarUrl : "",
+      companyNumber: user.companyNumber,
     };
   });
 }
@@ -186,9 +190,11 @@ export async function getOpsProfile(stableRef: string) {
   const sql = getOpsSql();
   if (!sql || !stableRef.startsWith("ops:")) return null;
   const id = stableRef.slice(4);
-  const rows = await sql<{ id: string; email: string; name: string; role: string; active: boolean; profileData: Record<string, unknown> }[]>`
-    select id::text, email::text, display_name as name, role, active, profile_data as "profileData"
-    from ops_users where id = ${id}::uuid limit 1
+  const rows = await sql<{ id: string; email: string; name: string; role: string; active: boolean; profileData: Record<string, unknown>; companyNumber: string | null }[]>`
+    select u.id::text, u.email::text, u.display_name as name, u.role, u.active,
+      u.profile_data as "profileData", pi.company_number as "companyNumber"
+    from ops_users u left join person_identity pi on lower(pi.email) = lower(u.email::text)
+    where u.id = ${id}::uuid limit 1
   `;
   return rows[0] ?? null;
 }

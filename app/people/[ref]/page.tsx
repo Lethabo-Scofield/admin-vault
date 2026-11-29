@@ -28,7 +28,7 @@ export default async function OpsPersonProfile({ params }: { params: Promise<{ r
       ], null) as refs
   `;
   const career = await getOpsCareerHistory(identity?.refs ?? []);
-  const employeeNumber = getEmployeeNumber(profile.email, profile.name) ?? identity?.employeeNumber;
+  const employeeNumber = profile.companyNumber ?? getEmployeeNumber(profile.email, profile.name) ?? identity?.employeeNumber;
   const details = profile.profileData ?? {};
   const avatarUrl = typeof details.avatarUrl === "string" ? details.avatarUrl : "";
   const visibleDetails = Object.entries(details).filter(([key, value]) =>

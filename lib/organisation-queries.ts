@@ -27,12 +27,12 @@ export async function getPeopleDirectory() {
   // interns; workspace identities remain in workspace_accounts.
   const interns = await sql<{
     stableId: string; name: string; email: string; type: string; status: string;
-    title: string; role: string; functionName: string | null; managerId: string; source: string;
+    title: string; role: string; functionName: string | null; managerId: string; source: string; companyNumber: string | null;
   }[]>`
     select 'intern:' || i.id as "stableId", i.full_name as name, i.email,
       'INTERN' as type, i.employment_status as status, i.position as title, i.position as role,
       f.name as "functionName", coalesce(p.manager_stable_id, '') as "managerId",
-      'interns' as source
+      'interns' as source, null::text as "companyNumber"
     from interns i
     left join people_identity p on p.source_type = 'INTERN' and p.source_id = i.id
     left join organisation_functions f on f.id = p.function_id
@@ -42,14 +42,14 @@ export async function getPeopleDirectory() {
   const accounts = await sql<typeof interns[number][]>`
     select 'account:' || id as "stableId", coalesce(display_name, email) as name, email,
       'EMPLOYEE' as type, case when active then 'ACTIVE' else 'SUSPENDED' end as status,
-      '' as title, case when manage_interns and manage_projects then 'People & Project Administrator' when manage_interns then 'People Administrator' when manage_projects then 'Project Administrator' else 'Read-only account' end as role, null as "functionName", '' as "managerId", 'workspace_accounts' as source
+      '' as title, case when manage_interns and manage_projects then 'People & Project Administrator' when manage_interns then 'People Administrator' when manage_projects then 'Project Administrator' else 'Read-only account' end as role, null as "functionName", '' as "managerId", 'workspace_accounts' as source, null::text as "companyNumber"
     from workspace_accounts order by display_name, email
   `;
   const employees = await sql<typeof interns[number][]>`
     select stable_id as "stableId", full_name as name, email,
       engagement_type as type, case when p.active then 'ACTIVE' else 'SUSPENDED' end as status,
       job_title as title, job_title as role, f.name as "functionName", manager_stable_id as "managerId",
-      'people_identity' as source
+      'people_identity' as source, null::text as "companyNumber"
     from people_identity p left join organisation_functions f on f.id = p.function_id
     where p.source_type = 'EMPLOYEE' order by p.full_name
   `;
@@ -77,7 +77,7 @@ export async function getPeopleDirectory() {
   }
   const merged = local.map((person) => {
     const opsPerson = opsByEmail.get(person.email.toLowerCase()) ?? opsByName.get(person.name.trim().toLowerCase().replace(/\s+/g, " "));
-    if (!opsPerson) return { ...person, hasProfile: person.type === "INTERN", profileRef: undefined, avatarUrl: "" };
+    if (!opsPerson) return { ...person, hasProfile: person.type === "INTERN", profileRef: undefined, avatarUrl: "", companyNumber: null };
     return {
       ...person,
       type: person.type === "INTERN" ? "INTERN" : "EMPLOYEE",
@@ -88,6 +88,7 @@ export async function getPeopleDirectory() {
       hasProfile: opsPerson.hasProfile || person.type === "INTERN",
       profileRef: opsPerson.stableRef,
       avatarUrl: opsPerson.avatarUrl,
+      companyNumber: opsPerson.companyNumber,
     };
   });
   const localEmails = new Set(local.map((person) => person.email.toLowerCase()));
@@ -107,5 +108,6 @@ export async function getPeopleDirectory() {
     hasProfile: person.hasProfile,
     profileRef: person.stableRef,
     avatarUrl: person.avatarUrl,
+    companyNumber: person.companyNumber,
   }))];
 }
