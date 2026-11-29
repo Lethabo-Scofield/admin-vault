@@ -64,7 +64,7 @@ export async function getInterns(opts?: {
       and ($3 or i.archived_at is null)
       and ($4 = 'all'
            or ($4 = 'active'    and lower(i.employment_status) = 'active' and i.completion_date is null)
-           or ($4 = 'completed' and (lower(i.employment_status) = 'completed' or i.completion_date is not null)))
+           or ($4 = 'completed' and (lower(i.employment_status) in ('completed', 'promoted') or i.completion_date is not null)))
     order by
       case when ($4 = 'completed') then i.start_date end asc nulls last,
       (lower(i.employment_status) = 'active' and i.completion_date is null) desc,
@@ -90,7 +90,7 @@ export async function getInternCounts(): Promise<{
   const [row] = await sql<{ active: number; completed: number; all: number }[]>`
     select
       count(*) filter (where lower(employment_status) = 'active' and completion_date is null)::int  as active,
-      count(*) filter (where lower(employment_status) = 'completed' or completion_date is not null)::int as completed,
+      count(*) filter (where lower(employment_status) in ('completed', 'promoted') or completion_date is not null)::int as completed,
       count(*)::int as all
     from interns where archived_at is null
   `;

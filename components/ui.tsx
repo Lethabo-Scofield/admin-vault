@@ -62,17 +62,31 @@ export function EnvBadge({ environment }: { environment: string }) {
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  const ok = status?.toUpperCase() === "SUCCESS" || status === "Active";
+  const normalized = status?.trim().toLowerCase();
+  const tone = normalized === "active" || normalized === "success"
+    ? "bg-emerald-50 text-emerald-700"
+    : normalized === "promoted"
+      ? "bg-violet-50 text-violet-700"
+      : normalized === "completed"
+        ? "bg-sky-50 text-sky-700"
+        : normalized === "withdrawn"
+          ? "bg-amber-50 text-amber-700"
+          : "bg-red-50 text-red-600";
+  const dot = normalized === "active" || normalized === "success"
+    ? "bg-emerald-500"
+    : normalized === "promoted"
+      ? "bg-violet-500"
+      : normalized === "completed"
+        ? "bg-sky-500"
+        : normalized === "withdrawn"
+          ? "bg-amber-500"
+          : "bg-red-500";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
-        ok ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"
-      }`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ${tone}`}
     >
       <span
-        className={`h-1.5 w-1.5 rounded-full ${
-          ok ? "bg-emerald-500" : "bg-red-500"
-        }`}
+        className={`h-1.5 w-1.5 rounded-full ${dot}`}
       />
       {status}
     </span>

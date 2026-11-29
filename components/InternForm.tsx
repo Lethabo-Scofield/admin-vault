@@ -155,6 +155,7 @@ export default function InternForm({
               <option>Active</option>
               <option>Completed</option>
               <option>Withdrawn</option>
+              <option>Promoted</option>
             </select>
           </Field>
           <Field label="Supervisor">
