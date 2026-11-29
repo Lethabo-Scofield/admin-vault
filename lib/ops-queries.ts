@@ -55,11 +55,9 @@ export type OpsDepartment = {
 };
 
 export async function getOpsDepartments(): Promise<OpsDepartment[]> {
-  const completedInterns = new Set((await getSql()< { email: string }[]>`
-    select lower(email) as email from interns
-    where lower(coalesce(employment_status, '')) in ('completed', 'inactive', 'withdrawn', 'archived')
-  `).map((row) => row.email));
-  const people = (await getOpsPeople()).filter((person) => !completedInterns.has(person.email.toLowerCase()));
+  // Internship completion does not mean a person left Olyxee. Promoted staff
+  // remain active in Ops, so Ops' active flag is the source of truth here.
+  const people = await getOpsPeople();
   const sql = getOpsSql();
   const hierarchy = sql ? await sql<{ name: string; parentName: string | null }[]>`
     select d.name, parent.name as "parentName"
