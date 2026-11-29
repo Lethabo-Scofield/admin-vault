@@ -12,7 +12,7 @@ export function getEmployeeNumber(email?: string | null, name?: string | null): 
     const match = EMPLOYEE_NUMBERS[email.trim().toLowerCase()];
     if (match) return match;
   }
-  const normalizedName = name?.trim().toLowerCase();
+  const normalizedName = name?.trim().toLowerCase().replace(/\s+/g, " ");
   if (!normalizedName) return null;
   const byName: Record<string, string> = {
     "alisha fatima": "#001",
